@@ -1,0 +1,65 @@
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+# Find the main project directory
+#using os is better for reproducibility 
+BASE_DIR = Path(__file__).resolve().parent
+
+# Load the variables stored inside .env
+load_dotenv(BASE_DIR / ".env")
+
+# Retrieve the Gemini API key
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
+# Retrieve the selected Gemini model names
+EMBEDDING_MODEL = os.getenv(
+    "GEMINI_EMBEDDING_MODEL",
+    "gemini-embedding-001"
+)
+
+GENERATION_MODEL = os.getenv(
+    "GEMINI_GENERATION_MODEL",
+    "gemini-3.5-flash-lite"
+)
+
+# Define the locations of the project folders
+LECTURES_DIR = Path(r"C:\Users\DELL\Desktop\AI_RAG\lectures")
+DATA_DIR = Path(r"C:\Users\DELL\Desktop\AI_RAG\data")
+INDEX_DIR = Path(r"C:\Users\DELL\Desktop\AI_RAG\index")
+EXPERIMENTS_DIR = Path(r"C:\Users\DELL\Desktop\AI_RAG\experiments")
+
+# this is used to create the folders if they don't exist, hoewever leave the in order for thecode to be reproducible on other devices.
+for folder in [
+    LECTURES_DIR,
+    DATA_DIR,
+    INDEX_DIR,
+    EXPERIMENTS_DIR
+]:
+    folder.mkdir(parents=True, exist_ok=True)
+
+# Define the locations of the generated files
+EXTRACTED_FILE = DATA_DIR / "extracted_lectures.json"
+CHUNKS_FILE = DATA_DIR / "chunks.json"
+VECTORS_FILE = INDEX_DIR / "lecture_vectors.npy"
+METADATA_FILE = INDEX_DIR / "metadata.json"
+
+# Number of chunks retrieved for each question
+TOP_K = 5
+
+# Settings for embedding generation
+EMBEDDING_DIMENSION = 768
+BATCH_SIZE = 20
+# Waiting time between batches in seconds
+BATCH_DELAY = 15
+
+# Waiting time when the API rate limit is exceeded
+RETRY_DELAY = 65
+
+# Maximum number of retries per batch
+MAX_RETRIES = 5
+
+# File for saving incomplete embedding progress
+CHECKPOINT_FILE = INDEX_DIR / "embedding_checkpoint.npz"
+# Maximum output tokens for answer generation
+MAX_OUTPUT_TOKENS = 2048
