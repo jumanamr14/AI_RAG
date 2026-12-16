@@ -1,0 +1,2 @@
+experiment,completed_questions,context_precision,context_recall,citation_precision,answerability_correct,latency_seconds,total_tokens,estimated_cost_usd
+hybrid_k3,3,0.6666666666666666,0.9166666666666666,0.6666666666666666,0.6666666666666666,1.9697666666666667,,

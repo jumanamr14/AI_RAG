@@ -1,0 +1,10 @@
+{
+    "gemini-embedding-001": {
+        "input_price": null,
+        "output_price": null
+    },
+    "gemini-3.5-flash-lite": {
+        "input_price": null,
+        "output_price": null
+    }
+}

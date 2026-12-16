@@ -62,3 +62,53 @@ MAX_RETRIES = 5
 CHECKPOINT_FILE = INDEX_DIR / "embedding_checkpoint.npz"
 # Maximum output tokens for answer generation
 MAX_OUTPUT_TOKENS = 2048
+# Retrieval settings
+RETRIEVAL_MODE = "hybrid"
+CANDIDATE_K = 15
+RRF_CONSTANT = 60
+
+# Optional optimization features
+USE_RERANKING = False
+USE_VERIFICATION = False
+
+# Chunking experiment settings
+CHUNK_SIZE = 180
+CHUNK_OVERLAP = 30
+
+# Visual understanding
+VISUAL_MODEL = GENERATION_MODEL
+
+# Evaluation model
+JUDGE_MODEL = GENERATION_MODEL
+
+# Files for visual understanding
+VISUAL_REQUESTS_FILE = DATA_DIR / "visual_requests.json"
+VISUAL_DESCRIPTIONS_FILE = DATA_DIR / "visual_descriptions.json"
+# Choose which document index to use
+INDEX_VARIANT = "baseline"
+
+# Keep original baseline files untouched
+if INDEX_VARIANT != "baseline":
+
+    variant_dir = INDEX_DIR / INDEX_VARIANT
+
+    variant_dir.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    CHUNKS_FILE = (
+        DATA_DIR / f"chunks_{INDEX_VARIANT}.json"
+    )
+
+    VECTORS_FILE = (
+        variant_dir / "lecture_vectors.npy"
+    )
+
+    METADATA_FILE = (
+        variant_dir / "metadata.json"
+    )
+
+    CHECKPOINT_FILE = (
+        variant_dir / "embedding_checkpoint.npz"
+    )
