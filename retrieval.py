@@ -27,8 +27,12 @@ chunks = metadata["chunks"]
 if len(document_vectors) != len(chunks):
     raise ValueError("Vectors and metadata do not match.")
 
+# Lecture names (used by the UI's lecture filter)
+LECTURES = sorted({chunk["lecture"] for chunk in chunks})
+_chunk_lectures = np.array([chunk["lecture"] for chunk in chunks])
 
-def retrieve_chunks(question, top_k=TOP_K):
+
+def retrieve_chunks(question, top_k=TOP_K, lecture=None):
 
     # Convert the question into an embedding
     question_vector, response = embed_texts(
@@ -39,15 +43,20 @@ def retrieve_chunks(question, top_k=TOP_K):
     # Calculate cosine similarity using matrix multiplication
     scores = document_vectors @ question_vector[0]
 
-    # Sort the scores from highest to lowest
-    indices = np.argsort(scores)[::-1]
+    # Optional: restrict the search to a single lecture
+    if lecture:
+        scores = np.where(_chunk_lectures == lecture, scores, -np.inf)
 
-    # Select the Top-K most relevant chunks
-    indices = indices[:top_k]
+    # Sort the scores from highest to lowest and keep the Top-K
+    indices = np.argsort(scores)[::-1][:top_k]
 
     results = []
 
     for idx in indices:
+
+        # Skip chunks excluded by the lecture filter
+        if not np.isfinite(scores[idx]):
+            continue
 
         # Retrieve the original chunk
         chunk = chunks[int(idx)].copy()

@@ -24,11 +24,10 @@ GENERATION_MODEL = os.getenv(
 )
 
 # Define the locations of the project folders
-LECTURES_DIR = Path(r"C:\Users\DELL\Desktop\AI_RAG\lectures")
-DATA_DIR = Path(r"C:\Users\DELL\Desktop\AI_RAG\data")
-INDEX_DIR = Path(r"C:\Users\DELL\Desktop\AI_RAG\index")
-EXPERIMENTS_DIR = Path(r"C:\Users\DELL\Desktop\AI_RAG\experiments")
-
+LECTURES_DIR = BASE_DIR / "lectures"
+DATA_DIR = BASE_DIR / "data"
+INDEX_DIR = BASE_DIR / "index"
+EXPERIMENTS_DIR = BASE_DIR / "experiments"
 # this is used to create the folders if they don't exist, hoewever leave the in order for thecode to be reproducible on other devices.
 for folder in [
     LECTURES_DIR,
