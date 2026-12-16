@@ -1,0 +1,527 @@
+[
+  {
+    "id": "Q01",
+    "category": "conceptual",
+    "question": "What does the CACE principle mean in ML systems?",
+    "expected_answer": "Changing one feature, hyperparameter or learning setting can alter other features' effects and model behavior because the inputs and components are entangled.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L2 - Hidden Technical Debt in ML Systems",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L2 - Hidden Technical Debt in ML Systems.pdf",
+        "slide_number": 2,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q02",
+    "category": "multi_slide",
+    "question": "Explain the roles of the Driver, Executors and Cluster Manager in Spark.",
+    "expected_answer": "The Driver coordinates execution and creates the SparkContext; Executors run distributed tasks in parallel; the Cluster Manager allocates application resources.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L4 - AI Platforms - Apache Spark & Databricks",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L4 - AI Platforms - Apache Spark & Databricks.pdf",
+        "slide_number": 15,
+        "evidence_group": 1
+      },
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L4 - AI Platforms - Apache Spark & Databricks",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L4 - AI Platforms - Apache Spark & Databricks.pdf",
+        "slide_number": 16,
+        "evidence_group": 2
+      }
+    ]
+  },
+  {
+    "id": "Q03",
+    "category": "multi_slide",
+    "question": "Why should Airflow XComs not be used to transfer large datasets, and what should be used instead?",
+    "expected_answer": "XComs communicate between tasks through the metadata database, limiting payload size. Large data should be stored externally, for example in object storage or NoSQL, with a reference passed between tasks.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L7 - Scalable Data Pipelines and Ingestion",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L7 - Scalable Data Pipelines and Ingestion.pdf",
+        "slide_number": 19,
+        "evidence_group": 1
+      },
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2025 -  L9 - Scalable Data Pipelines and Ingestion",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2025 -  L9 - Scalable Data Pipelines and Ingestion.pdf",
+        "slide_number": 19,
+        "evidence_group": 1
+      },
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L7 - Scalable Data Pipelines and Ingestion",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L7 - Scalable Data Pipelines and Ingestion.pdf",
+        "slide_number": 20,
+        "evidence_group": 2
+      },
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2025 -  L9 - Scalable Data Pipelines and Ingestion",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2025 -  L9 - Scalable Data Pipelines and Ingestion.pdf",
+        "slide_number": 20,
+        "evidence_group": 2
+      }
+    ]
+  },
+  {
+    "id": "Q04",
+    "category": "conceptual",
+    "question": "Why can hidden technical debt become costly even if an ML system is developed quickly?",
+    "expected_answer": "Maintenance becomes expensive over time because conventional code problems combine with ML-specific dependencies and interactions; deferred remediation creates accumulating costs.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L2 - Hidden Technical Debt in ML Systems",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L2 - Hidden Technical Debt in ML Systems.pdf",
+        "slide_number": 1,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q05",
+    "category": "conceptual",
+    "question": "Why do generic ML packages sometimes cause glue-code debt and how can it be reduced?",
+    "expected_answer": "Large amounts of package-specific integration code make switching or improving packages difficult. A common API around packages makes the supporting infrastructure more reusable.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L2 - Hidden Technical Debt in ML Systems",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L2 - Hidden Technical Debt in ML Systems.pdf",
+        "slide_number": 5,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q06",
+    "category": "visual",
+    "question": "In the L1 Main Pillars of a Working AI System diagram, which three areas feed into AI?",
+    "expected_answer": "Use cases and implementation lifecycle; model framing, methods and techniques; and applications, platforms and architecture.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L1 - Introduction",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L1 - Introduction.pdf",
+        "slide_number": 27,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q07",
+    "category": "conceptual",
+    "question": "What does Lecture 1 identify as the main goal of the course?",
+    "expected_answer": "To develop expertise in engineering enterprise data-driven AI systems that can be made production-ready.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L1 - Introduction",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L1 - Introduction.pdf",
+        "slide_number": 3,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q08",
+    "category": "comparison",
+    "question": "How does Lecture 3 distinguish structured from semi-structured data?",
+    "expected_answer": "Structured data has consistent, well-defined columns and types, such as database tables and CSV. Semi-structured data has recognizable, often nested elements, such as XML logs or spatial data, and can be transformed into structured data.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L3 - AI Systems and Applications",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L3 - AI Systems and Applications.pdf",
+        "slide_number": 18,
+        "evidence_group": 1
+      },
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L3 - AI Systems and Applications",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L3 - AI Systems and Applications.pdf",
+        "slide_number": 19,
+        "evidence_group": 2
+      }
+    ]
+  },
+  {
+    "id": "Q09",
+    "category": "comparison",
+    "question": "What distinguishes AI model development from AI app operationalization in Lecture 3?",
+    "expected_answer": "Model development covers framed data, methods, building and selecting models and tools; operationalization covers pipelines, MLOps, platform selection, deployment planning and applications.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L3 - AI Systems and Applications",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L3 - AI Systems and Applications.pdf",
+        "slide_number": 14,
+        "evidence_group": 1
+      },
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L3 - AI Systems and Applications",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L3 - AI Systems and Applications.pdf",
+        "slide_number": 15,
+        "evidence_group": 2
+      }
+    ]
+  },
+  {
+    "id": "Q10",
+    "category": "visual",
+    "question": "In the Agentic AI high-level architecture in Lecture 3, what three integration categories sit below the core agentic engine?",
+    "expected_answer": "Vendor-specific tool APIs (external tools), private function registry (local tools), and multi-model and specialized AI integration.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L3 - AI Systems and Applications",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L3 - AI Systems and Applications.pdf",
+        "slide_number": 34,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q11",
+    "category": "factual",
+    "question": "What three kinds of information does MLflow Tracking log?",
+    "expected_answer": "Parameters such as hyperparameters, metrics such as accuracy and recall, and artifacts such as generated models or visualizations.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L4 - AI Platforms - Apache Spark & Databricks",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L4 - AI Platforms - Apache Spark & Databricks.pdf",
+        "slide_number": 27,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q12",
+    "category": "comparison",
+    "question": "What is the difference between an MLflow run and an experiment?",
+    "expected_answer": "A run is one execution of data science code with recorded metadata and artifacts; an experiment groups runs associated with a task.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L4 - AI Platforms - Apache Spark & Databricks",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L4 - AI Platforms - Apache Spark & Databricks.pdf",
+        "slide_number": 28,
+        "evidence_group": 1
+      },
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L4 - AI Platforms - Apache Spark & Databricks",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L4 - AI Platforms - Apache Spark & Databricks.pdf",
+        "slide_number": 29,
+        "evidence_group": 2
+      }
+    ]
+  },
+  {
+    "id": "Q13",
+    "category": "factual",
+    "question": "What capabilities does the MLflow Model Registry provide?",
+    "expected_answer": "Centralized model lifecycle management, including lineage, versions, aliases, tags and annotations.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L4 - AI Platforms - Apache Spark & Databricks",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L4 - AI Platforms - Apache Spark & Databricks.pdf",
+        "slide_number": 36,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q14",
+    "category": "comparison",
+    "question": "Compare OpenVINO post-training quantization with training-time optimization.",
+    "expected_answer": "Post-training quantization is faster but can reduce accuracy; training-time optimization can yield better results but requires more effort. NNCF supports both.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L5 - AI Platforms - Computer Vision on Kubeflow",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L5 - AI Platforms - Computer Vision on Kubeflow.pdf",
+        "slide_number": 10,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q15",
+    "category": "conceptual",
+    "question": "Why is non-max suppression needed after using an IoU threshold in YOLO?",
+    "expected_answer": "Several boxes may still overlap the same object after thresholding; NMS suppresses redundant detections and retains high-confidence boxes.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L5 - AI Platforms - Computer Vision on Kubeflow",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L5 - AI Platforms - Computer Vision on Kubeflow.pdf",
+        "slide_number": 29,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q16",
+    "category": "factual",
+    "question": "What is YOLO's distinctive approach to object detection?",
+    "expected_answer": "It processes an entire image in one pass to locate objects, enabling real-time detection.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L5 - AI Platforms - Computer Vision on Kubeflow",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L5 - AI Platforms - Computer Vision on Kubeflow.pdf",
+        "slide_number": 22,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q17",
+    "category": "comparison",
+    "question": "How does the runtime control flow of a deterministic chain differ from an autonomous agent?",
+    "expected_answer": "A developer defines a chain's control-flow paths in advance, while an autonomous agent dynamically selects actions from runtime feedback.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L6 - AI Platforms - Gen AI and Agentic AI on LangChain",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L6 - AI Platforms - Gen AI and Agentic AI on LangChain.pdf",
+        "slide_number": 18,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q18",
+    "category": "multi_slide",
+    "question": "Describe the three stages used to prepare and expose a RAG application in Lecture 6.",
+    "expected_answer": "Collect and preprocess documents plus metadata and chunk them; embed and index them, retrieving relevant text for queries; then expose prompt augmentation and LLM generation through an endpoint.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L6 - AI Platforms - Gen AI and Agentic AI on LangChain",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L6 - AI Platforms - Gen AI and Agentic AI on LangChain.pdf",
+        "slide_number": 70,
+        "evidence_group": 1
+      },
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L6 - AI Platforms - Gen AI and Agentic AI on LangChain",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L6 - AI Platforms - Gen AI and Agentic AI on LangChain.pdf",
+        "slide_number": 71,
+        "evidence_group": 2
+      },
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L6 - AI Platforms - Gen AI and Agentic AI on LangChain",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L6 - AI Platforms - Gen AI and Agentic AI on LangChain.pdf",
+        "slide_number": 72,
+        "evidence_group": 3
+      }
+    ]
+  },
+  {
+    "id": "Q19",
+    "category": "visual",
+    "question": "In the Lecture 6 reference RAG architecture diagram, identify the four labeled stages.",
+    "expected_answer": "Data preparation; indexing relevant data; information retrieval; and LLM inference.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L6 - AI Platforms - Gen AI and Agentic AI on LangChain",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L6 - AI Platforms - Gen AI and Agentic AI on LangChain.pdf",
+        "slide_number": 73,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q20",
+    "category": "factual",
+    "question": "What does the Airflow Scheduler do, and what does the Metadata Database store?",
+    "expected_answer": "The Scheduler triggers tasks according to DAG definitions; the Metadata Database stores information about DAGs, tasks and their states.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L7 - Scalable Data Pipelines and Ingestion",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L7 - Scalable Data Pipelines and Ingestion.pdf",
+        "slide_number": 6,
+        "evidence_group": 1
+      },
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2025 -  L9 - Scalable Data Pipelines and Ingestion",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2025 -  L9 - Scalable Data Pipelines and Ingestion.pdf",
+        "slide_number": 6,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q21",
+    "category": "conceptual",
+    "question": "How do Kafka partitions address increasing message load?",
+    "expected_answer": "They distribute event processing across broker servers so that work can be parallelized when one server cannot handle the load.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L7 - Scalable Data Pipelines and Ingestion",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L7 - Scalable Data Pipelines and Ingestion.pdf",
+        "slide_number": 43,
+        "evidence_group": 1
+      },
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2025 -  L9 - Scalable Data Pipelines and Ingestion",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2025 -  L9 - Scalable Data Pipelines and Ingestion.pdf",
+        "slide_number": 43,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q22",
+    "category": "comparison",
+    "question": "Distinguish continuous integration from continuous deployment in MLOps.",
+    "expected_answer": "CI automates integration, building, testing and packaging of ML pipelines. Continuous deployment extends this process by automatically releasing changes, potentially including updated models or datasets, to production.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2025 -  L8 - MLOps on Public Could Services",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2025 -  L8 - MLOps on Public Could Services.pdf",
+        "slide_number": 10,
+        "evidence_group": 1
+      },
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2025 -  L8 - MLOps on Public Could Services",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2025 -  L8 - MLOps on Public Could Services.pdf",
+        "slide_number": 11,
+        "evidence_group": 2
+      }
+    ]
+  },
+  {
+    "id": "Q23",
+    "category": "multi_slide",
+    "question": "Under what circumstances can Azure ML retraining run, and when is the new model registered?",
+    "expected_answer": "Retraining runs on a schedule or when new data arrives through the published endpoint. The retrained model must outperform the existing model in the evaluation before promotion and registration; otherwise the pipeline is canceled.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2025 -  L8 - MLOps on Public Could Services",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2025 -  L8 - MLOps on Public Could Services.pdf",
+        "slide_number": 20,
+        "evidence_group": 1
+      },
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2025 -  L8 - MLOps on Public Could Services",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2025 -  L8 - MLOps on Public Could Services.pdf",
+        "slide_number": 21,
+        "evidence_group": 2
+      }
+    ]
+  },
+  {
+    "id": "Q24",
+    "category": "visual",
+    "question": "In the Azure MLOps logical architecture diagram in Lecture 8, how frequently do training and scoring run per market?",
+    "expected_answer": "Training runs weekly per market, and scoring runs daily per market.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2025 -  L8 - MLOps on Public Could Services",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2025 -  L8 - MLOps on Public Could Services.pdf",
+        "slide_number": 6,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q25",
+    "category": "cross_lecture",
+    "question": "How can MLflow Tracking and a production model monitoring process complement each other?",
+    "expected_answer": "MLflow Tracking records experiment parameters, performance metrics and artifacts during experimentation; production monitoring tracks deployed performance, drift and model issues over time.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L4 - AI Platforms - Apache Spark & Databricks",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L4 - AI Platforms - Apache Spark & Databricks.pdf",
+        "slide_number": 27,
+        "evidence_group": 1
+      },
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2025 -  L8 - MLOps on Public Could Services",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2025 -  L8 - MLOps on Public Could Services.pdf",
+        "slide_number": 36,
+        "evidence_group": 2
+      }
+    ]
+  },
+  {
+    "id": "Q26",
+    "category": "factual",
+    "question": "What are the four main fields of a Kafka topic record according to the lecture?",
+    "expected_answer": "A key, a value containing the byte-array payload, a timestamp and metadata.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L7 - Scalable Data Pipelines and Ingestion",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L7 - Scalable Data Pipelines and Ingestion.pdf",
+        "slide_number": 39,
+        "evidence_group": 1
+      },
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2025 -  L9 - Scalable Data Pipelines and Ingestion",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2025 -  L9 - Scalable Data Pipelines and Ingestion.pdf",
+        "slide_number": 39,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q30",
+    "category": "conceptual",
+    "question": "What is Kubeflow intended to achieve for machine learning workflows?",
+    "expected_answer": "It aims to simplify deployment of ML workflows on Kubernetes, making them portable and scalable with open-source tools across infrastructures.",
+    "answerable": true,
+    "relevant_slides": [
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L5 - AI Platforms - Computer Vision on Kubeflow",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L5 - AI Platforms - Computer Vision on Kubeflow.pdf",
+        "slide_number": 36,
+        "evidence_group": 1
+      },
+      {
+        "lecture": "SBES369 - CU-ENG-BED - Fall 2026 -  L5 - AI Platforms - Computer Vision on Kubeflow",
+        "source_file": "SBES369 - CU-ENG-BED - Fall 2026 -  L5 - AI Platforms - Computer Vision on Kubeflow.pdf",
+        "slide_number": 38,
+        "evidence_group": 1
+      }
+    ]
+  },
+  {
+    "id": "Q27",
+    "category": "unanswerable",
+    "question": "What is the measured P95 response latency of my current CourseLens deployment?",
+    "expected_answer": "The lecture material does not contain a measurement of this student's deployment.",
+    "answerable": false,
+    "relevant_slides": []
+  },
+  {
+    "id": "Q28",
+    "category": "unanswerable",
+    "question": "What is the boiling point of ethanol at standard atmospheric pressure?",
+    "expected_answer": "This information is not given in the course lecture material.",
+    "answerable": false,
+    "relevant_slides": []
+  },
+  {
+    "id": "Q29",
+    "category": "unanswerable",
+    "question": "What was the measured test-set Dice score of my uterine fibroid segmentation model?",
+    "expected_answer": "The course slides do not provide this student's model evaluation results.",
+    "answerable": false,
+    "relevant_slides": []
+  }
+]

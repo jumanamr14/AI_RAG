@@ -1,48 +1,71 @@
 import time
+
 from pathlib import Path
-from fastapi.responses import FileResponse
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from retrieval import retrieve_chunks
 from generation import generate_answer
-from config import TOP_K
+from cost_tracking import calculate_cost
 
-FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
+from config import (
+    TOP_K,
+    RETRIEVAL_MODE,
+    USE_VERIFICATION
+)
+
+
 # Create the FastAPI application
 app = FastAPI(
     title="SBES-369 RAG Teaching Assistant"
 )
-\
 
-# Define the expected request format
+
+# Define the question format
 class QuestionRequest(BaseModel):
 
     question: str = Field(min_length=1)
 
 
-# Connect the retrieval and generation pipelines
-def answer_question(question, top_k=TOP_K):
+# Complete RAG pipeline
+def answer_question(
+    question,
+    top_k=TOP_K,
+    mode=RETRIEVAL_MODE,
+    use_verification=USE_VERIFICATION
+):
 
     # Record the starting time
     start_time = time.perf_counter()
 
-    # Retrieve the relevant lecture chunks
+    model_calls = []
+
+    # Retrieve relevant chunks
     chunks, embedding_call = retrieve_chunks(
         question,
-        top_k=top_k
+        top_k=top_k,
+        mode=mode
     )
 
-    # Generate the answer
+    model_calls.append(embedding_call)
+
+    # Generate the final answer
     generated = generate_answer(
         question,
-        chunks
+        chunks,
+        use_verification=use_verification
     )
 
-    # Calculate the total processing time
+    # Collect generation and verification calls
+    model_calls.extend(
+        generated["model_calls"]
+    )
+
+    # Measure total online latency
     latency = time.perf_counter() - start_time
 
-    # Combine all required information
+    # Return the complete JSON response
     return {
         "question": question,
 
@@ -54,16 +77,21 @@ def answer_question(question, top_k=TOP_K):
 
         "citations": generated["citations"],
 
-        "model_calls": [
-            embedding_call,
-            generated["model_call"]
-        ],
+        "model_calls": model_calls,
 
-        "latency_seconds": round(latency, 4)
+        "latency_seconds": round(latency, 4),
+        "estimated_cost_usd": calculate_cost(model_calls),
+
+        "configuration": {
+            "retrieval_mode": mode,
+            "top_k": top_k,
+            "verification": use_verification
+        }
+        
     }
 
 
-# Create a simple health-check endpoint
+# Backend status
 @app.get("/")
 def home():
 
@@ -73,13 +101,12 @@ def home():
     }
 
 
-# Create the question-answering endpoint
+# Question-answering endpoint
 @app.post("/ask")
 def ask(request: QuestionRequest):
 
     question = request.question.strip()
 
-    # Reject empty questions
     if not question:
 
         raise HTTPException(
@@ -87,11 +114,18 @@ def ask(request: QuestionRequest):
             detail="Question cannot be empty."
         )
 
-    # Run the RAG pipeline
     return answer_question(question)
+
+
+# Serve the professional CourseLens frontend
+FRONTEND_DIR = (
+    Path(__file__).resolve().parent / "frontend"
+)
+
 
 @app.get("/chat", include_in_schema=False)
 def chat_ui():
+
     return FileResponse(
         FRONTEND_DIR / "index.html",
         media_type="text/html"
