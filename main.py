@@ -1,55 +1,43 @@
+
 import time
 
 from pathlib import Path
-<<<<<<< HEAD
 from typing import Optional
 
-from fastapi.responses import FileResponse
-=======
->>>>>>> origin/rag-optimization
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from retrieval import retrieve_chunks, LECTURES
 from generation import generate_answer
-<<<<<<< HEAD
-from config import TOP_K
-from controls import (
-    MODELS, INFERENCE, REASONING, STRATEGY, STYLE,
-    DEFAULTS, options_payload
-)
-
-FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
-
-=======
-from cost_tracking import calculate_cost
-
 from config import (
     TOP_K,
     RETRIEVAL_MODE,
     USE_VERIFICATION
 )
+from controls import (
+    MODELS, INFERENCE, REASONING, STRATEGY, STYLE,
+    DEFAULTS, options_payload
+)
+from cost_tracking import calculate_cost
 
 
->>>>>>> origin/rag-optimization
+FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
+
+
 # Create the FastAPI application
 app = FastAPI(
     title="SBES-369 RAG Teaching Assistant"
 )
 
 
-<<<<<<< HEAD
-# Define the expected request format.
-# Every control is optional, so older clients keep working.
-=======
-# Define the question format
->>>>>>> origin/rag-optimization
+# Define the expected request format
 class QuestionRequest(BaseModel):
 
     question: str = Field(min_length=1)
     top_k: int = Field(default=TOP_K, ge=1, le=10)
     lecture: Optional[str] = None
+
     model: Optional[str] = None
     inference: str = DEFAULTS["inference"]
     reasoning: str = DEFAULTS["reasoning"]
@@ -57,7 +45,7 @@ class QuestionRequest(BaseModel):
     style: str = DEFAULTS["style"]
 
 
-# Reject any control value that is not in the allowed lists
+# Validate all user-selected controls
 def validate_controls(request):
 
     checks = [
@@ -69,7 +57,9 @@ def validate_controls(request):
     ]
 
     for name, value, allowed in checks:
+
         if value not in allowed:
+
             raise HTTPException(
                 status_code=400,
                 detail=f"Invalid {name}: {value!r}. "
@@ -77,14 +67,14 @@ def validate_controls(request):
             )
 
     if request.lecture and request.lecture not in LECTURES:
+
         raise HTTPException(
             status_code=400,
             detail=f"Unknown lecture: {request.lecture!r}."
         )
 
 
-<<<<<<< HEAD
-# Connect the retrieval and generation pipelines
+# Complete RAG pipeline
 def answer_question(
     question,
     top_k=TOP_K,
@@ -93,18 +83,12 @@ def answer_question(
     inference=DEFAULTS["inference"],
     reasoning=DEFAULTS["reasoning"],
     strategy=DEFAULTS["strategy"],
-    style=DEFAULTS["style"]
-=======
-# Complete RAG pipeline
-def answer_question(
-    question,
-    top_k=TOP_K,
+    style=DEFAULTS["style"],
     mode=RETRIEVAL_MODE,
     use_verification=USE_VERIFICATION
->>>>>>> origin/rag-optimization
 ):
 
-    # Record the starting time
+    # Record starting time
     start_time = time.perf_counter()
 
     model_calls = []
@@ -113,13 +97,16 @@ def answer_question(
     chunks, embedding_call = retrieve_chunks(
         question,
         top_k=top_k,
-<<<<<<< HEAD
-        lecture=lecture
+        lecture=lecture,
+        mode=mode
     )
 
+    if embedding_call:
+        model_calls.append(embedding_call)
+
+    # Generate an answer if relevant chunks exist
     if chunks:
 
-        # Generate the answer
         generated = generate_answer(
             question,
             chunks,
@@ -127,12 +114,26 @@ def answer_question(
             inference=inference,
             reasoning=reasoning,
             strategy=strategy,
-            style=style
+            style=style,
+            use_verification=use_verification
         )
+
+        # Support both generation response formats
+        # model_calls (new version) and model_call (old version)
+        generation_calls = generated.get("model_calls", [])
+
+        if not generation_calls:
+
+            single_call = generated.get("model_call")
+
+            if single_call:
+                generation_calls = [single_call]
+
+        model_calls.extend(generation_calls)
 
     else:
 
-        # Nothing to ground an answer on
+        # No lecture content was found
         generated = {
             "answer": (
                 "No lecture content was found to answer "
@@ -140,26 +141,8 @@ def answer_question(
             ),
             "answerable": False,
             "citations": [],
-            "model_call": None
+            "model_calls": []
         }
-=======
-        mode=mode
-    )
-
-    model_calls.append(embedding_call)
-
-    # Generate the final answer
-    generated = generate_answer(
-        question,
-        chunks,
-        use_verification=use_verification
-    )
->>>>>>> origin/rag-optimization
-
-    # Collect generation and verification calls
-    model_calls.extend(
-        generated["model_calls"]
-    )
 
     # Measure total online latency
     latency = time.perf_counter() - start_time
@@ -176,12 +159,7 @@ def answer_question(
 
         "citations": generated["citations"],
 
-<<<<<<< HEAD
-        "model_calls": [
-            call for call in
-            (embedding_call, generated["model_call"])
-            if call
-        ],
+        "model_calls": model_calls,
 
         "controls": {
             "model": model or DEFAULTS["model"],
@@ -193,11 +171,8 @@ def answer_question(
             "lecture": lecture
         },
 
-        "latency_seconds": round(latency, 4)
-=======
-        "model_calls": model_calls,
-
         "latency_seconds": round(latency, 4),
+
         "estimated_cost_usd": calculate_cost(model_calls),
 
         "configuration": {
@@ -205,8 +180,6 @@ def answer_question(
             "top_k": top_k,
             "verification": use_verification
         }
-        
->>>>>>> origin/rag-optimization
     }
 
 
@@ -220,7 +193,6 @@ def home():
     }
 
 
-<<<<<<< HEAD
 # Tell the UI which controls and values exist
 @app.get("/options")
 def options():
@@ -228,10 +200,7 @@ def options():
     return options_payload(LECTURES)
 
 
-# Create the question-answering endpoint
-=======
 # Question-answering endpoint
->>>>>>> origin/rag-optimization
 @app.post("/ask")
 def ask(request: QuestionRequest):
 
@@ -244,10 +213,9 @@ def ask(request: QuestionRequest):
             detail="Question cannot be empty."
         )
 
-<<<<<<< HEAD
     validate_controls(request)
 
-    # Run the RAG pipeline
+    # Run the complete RAG pipeline
     return answer_question(
         question,
         top_k=request.top_k,
@@ -259,17 +227,8 @@ def ask(request: QuestionRequest):
         style=request.style
     )
 
-=======
-    return answer_question(question)
->>>>>>> origin/rag-optimization
 
-
-# Serve the professional CourseLens frontend
-FRONTEND_DIR = (
-    Path(__file__).resolve().parent / "frontend"
-)
-
-
+# Serve the CourseLens frontend
 @app.get("/chat", include_in_schema=False)
 def chat_ui():
 

@@ -83,9 +83,10 @@ JUDGE_MODEL = GENERATION_MODEL
 
 # Files for visual understanding
 VISUAL_REQUESTS_FILE = DATA_DIR / "visual_requests.json"
-VISUAL_DESCRIPTIONS_FILE = DATA_DIR / "visual_descriptions.json"
+VISUAL_DESCRIPTIONS_FILE = DATA_DIR / "visual_descriptions.json"   # skip if you already have it
+REQUIRE_VISUAL_REVIEW = True
 # Choose which document index to use
-INDEX_VARIANT = "baseline"
+INDEX_VARIANT = "visual" #change to visual when searching for visual descriptions, or split or merged for other experiments
 
 # Keep original baseline files untouched
 if INDEX_VARIANT != "baseline":

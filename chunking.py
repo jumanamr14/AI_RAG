@@ -3,226 +3,102 @@ import json
 from config import (
     EXTRACTED_FILE,
     CHUNKS_FILE,
-    INDEX_VARIANT,
-    CHUNK_SIZE,
-    CHUNK_OVERLAP,
-    VISUAL_DESCRIPTIONS_FILE
+    VISUAL_DESCRIPTIONS_FILE,
+    REQUIRE_VISUAL_REVIEW
 )
 
 
-# Divide long text into overlapping chunks
-def split_text(text):
-
-    words = text.split()
-
-    if len(words) <= CHUNK_SIZE:
-        return [text]
-
-    if not 0 <= CHUNK_OVERLAP < CHUNK_SIZE:
-        raise ValueError("Invalid chunk overlap.")
-
-    pieces = []
-
-    step = CHUNK_SIZE - CHUNK_OVERLAP
-
-    for start in range(0, len(words), step):
-
-        end = start + CHUNK_SIZE
-
-        piece = " ".join(words[start:end])
-
-        pieces.append(piece)
-
-        if end >= len(words):
-            break
-
-    return pieces
-
-
-# Load manually reviewed visual descriptions
+# Load Gemini's slide descriptions, keyed by (file, slide number)
 def load_visual_descriptions():
 
     if not VISUAL_DESCRIPTIONS_FILE.exists():
-        raise ValueError("Visual descriptions not found.")
+        return {}, 0
 
-    with open(
-        VISUAL_DESCRIPTIONS_FILE,
-        "r",
-        encoding="utf-8"
-    ) as file:
+    with open(VISUAL_DESCRIPTIONS_FILE, "r", encoding="utf-8") as file:
+        records = json.load(file)
 
-        descriptions = json.load(file)
+    usable = {}
+    skipped = 0
 
-    if not descriptions:
-        raise ValueError("No visual descriptions found.")
+    for record in records:
 
-    if any(
-        item.get("reviewed") is not True
-        for item in descriptions
-    ):
-        raise ValueError(
-            "Review every visual description first."
-        )
+        description = record.get("description", "").strip()
 
-    return {
-        (
-            item["source_file"],
-            item["slide_number"]
-        ): item["description"]
+        # Slides with no visual (or rejected ones) have no text to add
+        if not description:
+            continue
 
-        for item in descriptions
-    }
+        # Optionally ignore descriptions that nobody has checked yet
+        if REQUIRE_VISUAL_REVIEW and not record.get("reviewed"):
+            skipped += 1
+            continue
+
+        key = (record["source_file"], int(record["slide_number"]))
+
+        usable[key] = description
+
+    return usable, skipped
 
 
 def create_chunks():
 
-    # Load extracted slides
-    with open(
-        EXTRACTED_FILE,
-        "r",
-        encoding="utf-8"
-    ) as file:
+    # Load the extracted lecture information
+    with open(EXTRACTED_FILE, "r", encoding="utf-8") as file:
 
         slides = json.load(file)
 
-    if INDEX_VARIANT not in [
-        "baseline", "split", "merged",
-        "visual", "visual_split"
-    ]:
-        raise ValueError("Invalid index variant.")
+    visuals, skipped = load_visual_descriptions()
 
+    # Initialize the list of chunks
     chunks = []
-    prepared_slides = []
+    visual_count = 0
 
-    # Load extra descriptions only for visual variants
-    visual_descriptions = {}
-
-    if INDEX_VARIANT in [
-        "visual",
-        "visual_split"
-    ]:
-
-        visual_descriptions = load_visual_descriptions()
-
-        known_slides = {
-            (s["source_file"], s["slide_number"])
-            for s in slides
-        }
-
-        if not visual_descriptions.keys() <= known_slides:
-            raise ValueError(
-                "Visual descriptions do not match extracted slides."
-            )
-
-    # Prepare the content of every slide
+    # Loop through every extracted slide
     for slide in slides:
 
+        # Retrieve the slide text
         text = slide["text"].strip()
 
-        slide_key = (
-            slide["source_file"],
-            slide["slide_number"]
-        )
+        # Attach the visual description, when there is one
+        key = (slide["source_file"], int(slide["slide_number"]))
+        description = visuals.get(key)
 
-        # Include visual information if available
-        if slide_key in visual_descriptions:
+        if description:
 
-            text += (
-                "\nVerified visual description:\n"
-                + visual_descriptions[slide_key]
-            )
+            text = (
+                f"{text}\n\n"
+                f"[Visual description of this slide, "
+                f"generated from the slide image]\n"
+                f"{description.strip()}"
+            ).strip()
 
-        if not text.strip():
+            visual_count += 1
+
+        # Skip slides that contain no text and no visual description
+        if not text:
             continue
 
-        prepared_slides.append({
+        # Create a unique ID for each chunk
+        chunk_id = f"C{len(chunks) + 1:05d}"
+
+        # Create the chunk dictionary
+        chunk = {
+            "chunk_id": chunk_id,
             "lecture": slide["lecture"],
             "source_file": slide["source_file"],
             "slide_number": slide["slide_number"],
-            "slide_numbers": [slide["slide_number"]],
             "text": text
-        })
+        }
 
-    # Strategy 1: Merge consecutive slides
-    if INDEX_VARIANT == "merged":
+        # Add the chunk to the list
+        chunks.append(chunk)
 
-        i = 0
-
-        while i < len(prepared_slides):
-
-            chunk = prepared_slides[i].copy()
-
-            if i + 1 < len(prepared_slides):
-
-                next_slide = prepared_slides[i + 1]
-
-                same_lecture = (
-                    chunk["source_file"]
-                    == next_slide["source_file"]
-                )
-
-                consecutive = (
-                    next_slide["slide_number"]
-                    == chunk["slide_number"] + 1
-                )
-
-                if same_lecture and consecutive:
-
-                    chunk["text"] = (
-                        f"Slide {chunk['slide_number']}:\n"
-                        + chunk["text"]
-                        + f"\nSlide {next_slide['slide_number']}:\n"
-                        + next_slide["text"]
-                    )
-
-                    chunk["slide_numbers"] += (
-                        next_slide["slide_numbers"]
-                    )
-
-                    i += 1
-
-            chunks.append(chunk)
-
-            i += 1
-
-    # Strategy 2: Split long slides
-    else:
-
-        for slide in prepared_slides:
-
-            if INDEX_VARIANT in [
-                "split",
-                "visual_split"
-            ]:
-
-                pieces = split_text(slide["text"])
-
-            else:
-
-                pieces = [slide["text"]]
-
-            for piece in pieces:
-
-                chunk = slide.copy()
-
-                chunk["text"] = piece
-
-                chunks.append(chunk)
-
-    # Assign unique chunk IDs
-    for i, chunk in enumerate(chunks, start=1):
-
-        chunk["chunk_id"] = f"C{i:05d}"
-
+    # Check whether any chunks were created
     if not chunks:
-        raise ValueError("No chunks were created.")
+        raise ValueError("No searchable chunks were created.")
 
-    # Save the new chunks
-    with open(
-        CHUNKS_FILE,
-        "w",
-        encoding="utf-8"
-    ) as file:
+    # Save the chunks to a JSON file
+    with open(CHUNKS_FILE, "w", encoding="utf-8") as file:
 
         json.dump(
             chunks,
@@ -231,11 +107,18 @@ def create_chunks():
             ensure_ascii=False
         )
 
-    print("Strategy:", INDEX_VARIANT)
-    print("Number of chunks:", len(chunks))
-    print("Saved to:", CHUNKS_FILE)
+    print(f"Created {len(chunks)} chunks.")
+    print(f"Slides with visual descriptions: {visual_count}")
+
+    if skipped:
+        print(
+            f"Skipped {skipped} unreviewed descriptions. "
+            f"Set \"reviewed\": true in the descriptions file, "
+            f"or set REQUIRE_VISUAL_REVIEW = False in config.py."
+        )
+
+    print(f"Saved to: {CHUNKS_FILE}")
 
 
 if __name__ == "__main__":
-
     create_chunks()

@@ -1,3 +1,4 @@
+
 import json
 import re
 import numpy as np
@@ -22,28 +23,35 @@ document_vectors = np.load(
     allow_pickle=False
 )
 
+
 # Load original lecture chunks
 with open(METADATA_FILE, "r", encoding="utf-8") as file:
     metadata = json.load(file)
+
 
 # Check whether we are using the correct model
 if metadata["embedding_model"] != EMBEDDING_MODEL:
     raise ValueError("Embedding model does not match the index.")
 
+
 chunks = metadata["chunks"]
+
 
 # Check that vectors and chunks correspond
 if len(document_vectors) != len(chunks):
     raise ValueError("Vectors and metadata do not match.")
 
-# Lecture names (used by the UI's lecture filter)
-LECTURES = sorted({chunk["lecture"] for chunk in chunks})
-_chunk_lectures = np.array([chunk["lecture"] for chunk in chunks])
 
-<<<<<<< HEAD
+# Lecture names used by the UI
+LECTURES = sorted({
+    chunk["lecture"] for chunk in chunks
+})
 
-def retrieve_chunks(question, top_k=TOP_K, lecture=None):
-=======
+_chunk_lectures = np.array([
+    chunk["lecture"] for chunk in chunks
+])
+
+
 # Convert text into individual lowercase words
 def tokenize(text):
 
@@ -59,8 +67,13 @@ tokenized_chunks = [
     for chunk in chunks
 ]
 
+
 # Create the BM25 search index
-bm25 = BM25Okapi(tokenized_chunks)
+bm25 = (
+    BM25Okapi(tokenized_chunks)
+    if tokenized_chunks
+    else None
+)
 
 
 # Combine rankings using Reciprocal Rank Fusion
@@ -104,6 +117,7 @@ def reciprocal_rank_fusion(
 def retrieve_chunks(
     question,
     top_k=TOP_K,
+    lecture=None,
     mode=RETRIEVAL_MODE
 ):
 
@@ -112,7 +126,20 @@ def retrieve_chunks(
 
     if mode not in ["semantic", "hybrid"]:
         raise ValueError("Unknown retrieval mode.")
->>>>>>> origin/rag-optimization
+
+    if lecture and lecture not in LECTURES:
+        raise ValueError("Unknown lecture.")
+
+    # Return empty results if there are no chunks
+    if not chunks:
+
+        return [], {
+            "purpose": "query_embedding",
+            "model": EMBEDDING_MODEL,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+        }
 
     # Convert the question into an embedding
     question_vector, response = embed_texts(
@@ -120,29 +147,10 @@ def retrieve_chunks(
         task_type="RETRIEVAL_QUERY"
     )
 
-    # Calculate cosine similarity
+    # Calculate semantic similarity
     semantic_scores = (
         document_vectors @ question_vector[0]
     )
-
-<<<<<<< HEAD
-    # Optional: restrict the search to a single lecture
-    if lecture:
-        scores = np.where(_chunk_lectures == lecture, scores, -np.inf)
-
-    # Sort the scores from highest to lowest and keep the Top-K
-    indices = np.argsort(scores)[::-1][:top_k]
-=======
-    candidate_count = min(
-        max(CANDIDATE_K, top_k),
-        len(chunks)
-    )
-
-    # Rank chunks by semantic similarity
-    semantic_indices = np.argsort(
-        -semantic_scores,
-        kind="stable"
-    )[:candidate_count]
 
     # Calculate BM25 scores
     tokenized_question = tokenize(question)
@@ -151,20 +159,51 @@ def retrieve_chunks(
         tokenized_question
     )
 
-    # Rank chunks that contain matching words
-    keyword_indices = [
-        idx for idx in np.argsort(
-            -keyword_scores,
+    # Apply optional lecture filter
+    if lecture:
+
+        allowed_indices = np.where(
+            _chunk_lectures == lecture
+        )[0]
+
+    else:
+
+        allowed_indices = np.arange(len(chunks))
+
+    # Determine how many candidates to retrieve
+    candidate_count = min(
+        max(CANDIDATE_K, top_k),
+        len(allowed_indices)
+    )
+
+    # Rank chunks by semantic similarity
+    semantic_indices = allowed_indices[
+        np.argsort(
+            -semantic_scores[allowed_indices],
+            kind="stable"
+        )[:candidate_count]
+    ]
+
+    # Rank chunks by keyword similarity
+    keyword_indices = allowed_indices[
+        np.argsort(
+            -keyword_scores[allowed_indices],
             kind="stable"
         )
+    ]
+
+    # Keep only chunks with matching keywords
+    keyword_indices = [
+        idx for idx in keyword_indices
         if keyword_scores[idx] > 0
     ][:candidate_count]
 
+    # Select retrieval strategy
     fused_scores = {}
 
-    # Select retrieval strategy
     if mode == "hybrid":
 
+        # Combine semantic and keyword rankings
         ranked_indices, fused_scores = (
             reciprocal_rank_fusion(
                 semantic_indices,
@@ -174,27 +213,21 @@ def retrieve_chunks(
 
     else:
 
-        ranked_indices = semantic_indices
->>>>>>> origin/rag-optimization
+        # Use semantic ranking only
+        ranked_indices = semantic_indices.tolist()
 
+    # Prepare final results
     results = []
 
     # Select the final Top-K chunks
     for idx in ranked_indices[:top_k]:
 
-<<<<<<< HEAD
-        # Skip chunks excluded by the lecture filter
-        if not np.isfinite(scores[idx]):
-            continue
+        idx = int(idx)
 
         # Retrieve the original chunk
-        chunk = chunks[int(idx)].copy()
-=======
-        idx = int(idx)
->>>>>>> origin/rag-optimization
-
         chunk = chunks[idx].copy()
 
+        # Add retrieval scores
         chunk["similarity"] = float(
             semantic_scores[idx]
         )
@@ -222,6 +255,7 @@ def retrieve_chunks(
         None
     )
 
+    # Track embedding API usage
     model_call = {
         "purpose": "query_embedding",
         "model": EMBEDDING_MODEL,
@@ -229,7 +263,7 @@ def retrieve_chunks(
         "output_tokens": 0,
         "total_tokens": input_tokens,
 
-        # Rough estimate only if exact usage is unavailable
+        # Rough estimate if exact usage is unavailable
         "estimated_input_tokens": (
             max(1, (len(question) + 3) // 4)
             if input_tokens is None
@@ -249,7 +283,7 @@ if __name__ == "__main__":
 
     for result in results:
 
-        print("\\nLecture:", result["lecture"])
+        print("\nLecture:", result["lecture"])
 
         print("Slide:", result["slide_number"])
 
