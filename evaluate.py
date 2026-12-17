@@ -253,18 +253,36 @@ def evaluate_system(
         )
 
         # Collect online token usage
+        model_calls=response.get("model_calls") or []
+        # Handle dictionary format
+        if isinstance(model_calls, dict):
+
+            if "total_tokens" in model_calls:
+                model_calls = [model_calls]
+
+            else:
+                model_calls = list(model_calls.values())
+
         reported_token_counts = [
             call.get("total_tokens")
-            for call in response["model_calls"]
+            for call in model_calls
+            if isinstance(call, dict)
+            if call.get("total_tokens") is not None
         ]
 
         total_tokens = (
             sum(reported_token_counts)
-            if all(
-                count is not None
-                for count in reported_token_counts
-            )
+            if reported_token_counts
             else None
+        )
+        missing_token_counts=sum(
+            1 for call in model_calls
+            if not isinstance(call, dict)
+            or call.get("total_tokens") is None
+        )
+
+        token_count_complete = bool(model_calls) and (
+            missing_token_counts == 0
         )
 
         # Store the results
@@ -293,8 +311,12 @@ def evaluate_system(
 
             "total_tokens": total_tokens,
 
+            "missing_token_counts": missing_token_counts,
+
+            "token_count_complete": token_count_complete,
+
             "estimated_cost_usd": response.get(
-                "estimated_cost_usd"
+                "estimated_cost_usd"  
             )
         }
 
@@ -401,10 +423,11 @@ def evaluate_system(
 if __name__ == "__main__":
 
     evaluate_system(
-        experiment_name="hybrid_verification",
+        experiment_name="split_hybrid",
         mode="hybrid",
         top_k=5,
-        use_verification=True,
+        use_verification=False,
         use_judge=False,
         limit=3
+        
     )
