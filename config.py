@@ -65,10 +65,11 @@ CHECKPOINT_FILE = INDEX_DIR / "embedding_checkpoint.npz"
 MAX_OUTPUT_TOKENS = 2048
 # Retrieval settings
 RETRIEVAL_MODE = "hybrid"
+TOP_K=5
 CANDIDATE_K = 15
 RRF_CONSTANT = 60
 
-# Optional optimization features
+# Optional optimization featuresS
 USE_RERANKING = False
 USE_VERIFICATION = False
 
@@ -86,7 +87,7 @@ JUDGE_MODEL = GENERATION_MODEL
 VISUAL_REQUESTS_FILE = DATA_DIR / "visual_requests.json"
 VISUAL_DESCRIPTIONS_FILE = DATA_DIR / "visual_descriptions.json"
 # Choose which document index to use
-INDEX_VARIANT = "baseline"
+INDEX_VARIANT = "split"
 
 # Keep original baseline files untouched
 if INDEX_VARIANT != "baseline":

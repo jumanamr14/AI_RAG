@@ -1,0 +1,2 @@
+experiment,completed_questions,context_precision,context_recall,citation_precision,answerability_correct,latency_seconds,total_tokens,estimated_cost_usd,correctness,faithfulness,relevancy,citation_support
+token_test,1,0.2,1.0,0.0,0.0,1.7579,3567.0,,0.0,1.0,0.0,1.0
